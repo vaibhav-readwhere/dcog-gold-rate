@@ -58,6 +58,8 @@ jobs:
 
       # ── 8. Commit last_rates.json back to repo ───────────────────────────────
       #       This is the source of truth for tomorrow's change indicators.
+      #       It holds the rates of the video that was actually POSTED: manual videos
+      #       commit and push their snapshot too, so the next day compares against them.
       #       [skip ci] prevents this commit from triggering another workflow run.
       - name: Save rates snapshot to repo
         run: |
@@ -65,6 +67,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add last_rates.json
           git diff --cached --quiet || git commit -m "chore: daily rate snapshot $(date -u +%Y-%m-%d) [skip ci]"
+          # a manually posted video may have pushed its snapshot meanwhile; keep ours on conflict
+          git pull --rebase -X theirs
           git push
 
       # ── 9. Upload to Cloudinary ───────────────────────────────────────────────
